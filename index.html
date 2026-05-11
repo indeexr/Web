@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fares Al-Wsabi | Personal Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-bg: #1c1f24;
+            --card-bg: #252930;
+            --text-color: #e0e0e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            transition: background 0.5s ease;
+            overflow-x: hidden;
+            height: 100vh;
+        }
+
+        /* --- واجهة المصادقة --- */
+        #auth-screen {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #2c313a, #121417);
+        }
+
+        /* تنسيق المصباح ليكون مثل الصورة */
+        .lamp-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .lamp-head {
+            width: 100px;
+            height: 120px;
+            background: #555;
+            border-radius: 50px 50px 0 0; /* شكل مقوس من الأعلى */
+            transition: 0.4s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .lamp-head.active {
+            background: var(--gold);
+            box-shadow: 0 0 80px var(--gold);
+        }
+
+        .cord {
+            width: 2px;
+            height: 60px;
+            background: #777;
+            position: relative;
+        }
+
+        .cord::after {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: #444;
+            border-radius: 50%;
+            position: absolute;
+            bottom: -6px;
+            left: -5px;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            width: 90%;
+            max-width: 380px;
+            text-align: center;
+            opacity: 0.2;
+            pointer-events: none;
+            transition: 0.5s;
+        }
+
+        .auth-card.active { opacity: 1; pointer-events: all; border-color: var(--gold); }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            background: #121417;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 10px;
+            outline: none;
+            text-align: right;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(45deg, var(--gold), #b8860b);
+            border: none;
+            color: black;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+
+        .switch-mode {
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #aaa;
+            cursor: pointer;
+        }
+        .switch-mode span { color: var(--gold); text-decoration: underline; }
+
+        /* --- واجهة الموقع الرئيسية --- */
+        #main-site { display: none; padding: 40px 20px; max-width: 900px; margin: 0 auto; }
+        
+        .welcome-header { text-align: center; margin-bottom: 40px; }
+        .welcome-header h1 { color: var(--gold); font-size: 2.2rem; margin-bottom: 10px; }
+
+        .section { background: var(--card-bg); padding: 20px; border-radius: 15px; margin-bottom: 20px; border-right: 4px solid var(--gold); }
+        
+        .channel-item {
+            display: flex; align-items: center; background: #1a1d22;
+            padding: 15px; margin: 10px 0; border-radius: 10px;
+            text-decoration: none; color: white; transition: 0.3s;
+        }
+        .channel-item:hover { background: var(--gold); color: black; transform: scale(1.02); }
+        .channel-item i { margin-left: 15px; font-size: 1.4rem; }
+
+        .sidebar-box { background: #121417; padding: 15px; border-radius: 12px; border: 1px solid #333; margin-top: 10px; }
+        .bio-info p { margin-bottom: 5px; font-family: monospace; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="lamp-wrapper" onclick="toggleLamp()">
+            <div class="lamp-head" id="lamp"></div>
+            <div class="cord"></div>
+        </div>
+
+        <div class="auth-card" id="login-form">
+            <h2 style="color: var(--gold); margin-bottom: 15px;">تسجيل الدخول</h2>
+            <input type="text" id="login-user" placeholder="اسم المستخدم">
+            <input type="password" id="login-pass" placeholder="كلمة المرور">
+            <button onclick="doLogin()">دخول للموقع</button>
+            <p class="switch-mode" onclick="showRegister()">ليس لديك حساب؟ <span>إنشاء حساب</span></p>
+            <p style="font-size: 0.7rem; margin-top: 10px; color: #666;">قم بتشغيل المصباح أولاً</p>
+        </div>
+
+        <div class="auth-card" id="register-form" style="display: none;">
+            <h2 style="color: var(--gold); margin-bottom: 15px;">إنشاء حساب جديد</h2>
+            <input type="text" id="reg-user" placeholder="اختر اسم مستخدم">
+            <input type="password" id="reg-pass" placeholder="كلمة المرور">
+            <input type="password" id="reg-confirm" placeholder="تأكيد كلمة المرور">
+            <button onclick="doRegister()">تأكيد التسجيل</button>
+            <p class="switch-mode" onclick="showLogin()">لديك حساب بالفعل؟ <span>دخول</span></p>
+        </div>
+    </div>
+
+    <div id="main-site">
+        <div class="welcome-header">
+            <h1>𝙛𝙖𝙧𝙚𝙨 𝙖𝙡𝙬𝙨𝙖𝙗𝙞</h1>
+            <p>Cyber Security Expert | Web Developer</p>
+        </div>
+
+        <div class="section">
+            <h3><i class="fab fa-telegram"></i> قنواتي الرسمية</h3>
+            <a href="https://t.me/l_Q51" class="channel-item" target="_blank"><i class="fas fa-user-secret"></i> تهكير حسابات انستا</a>
+            <a href="https://t.me/E_X_3_T" class="channel-item" target="_blank"><i class="fas fa-heart"></i> قناة دينية</a>
+            <a href="https://t.me/l_Q5X" class="channel-item" target="_blank"><i class="fas fa-feather"></i> مبعثرات</a>
+        </div>
+
+        <div class="section">
+            <h3><i class="fas fa-info-circle"></i> About Me</h3>
+            <div class="bio-info">
+                <p><strong>Name:</strong> 𝙛𝙖𝙧𝙚𝙨</p>
+                <p><strong>Born:</strong> 2006</p>
+                <p><strong>Major:</strong> Cyber Security</p>
+                <p><strong>Passion:</strong> Protection & Dev</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3><i class="fas fa-shopping-cart"></i> خدماتنا</h3>
+            <p>متوفر الآن بيع أرقام وهمية (تليجرام - واتساب) بأسعار منافسة.</p>
+            <div style="margin-top: 15px;">
+                <a href="https://instagram.com/dd4_8" style="color:var(--gold); margin-left: 20px;"><i class="fab fa-instagram"></i> @dd4_8</a>
+                <a href="https://t.me/l_Q5I" style="color:var(--gold);"><i class="fab fa-telegram"></i> @l_Q5I</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLightOn = false;
+
+        function toggleLamp() {
+            isLightOn = !isLightOn;
+            document.getElementById('lamp').classList.toggle('active');
+            document.getElementById('login-form').classList.toggle('active');
+            document.getElementById('register-form').classList.toggle('active');
+            gsap.to("body", {backgroundColor: isLightOn ? "#2c313a" : "#1c1f24", duration: 0.5});
+        }
+
+        function showRegister() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('register-form').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('register-form').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+        }
+
+        // وظيفة إنشاء الحساب وحفظه
+        function doRegister() {
+            const user = document.getElementById('reg-user').value;
+            const pass = document.getElementById('reg-pass').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if(!user || !pass) { alert("يرجى ملء البيانات"); return; }
+            if(pass !== confirm) { alert("كلمة السر غير متطابقة"); return; }
+
+            localStorage.setItem('site_user', user);
+            localStorage.setItem('site_pass', pass);
+            alert("تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.");
+            showLogin();
+        }
+
+        // وظيفة تسجيل الدخول
+        function doLogin() {
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+            const savedUser = localStorage.getItem('site_user');
+            const savedPass = localStorage.getItem('site_pass');
+
+            if(user === savedUser && pass === savedPass && user !== null) {
+                gsap.to("#auth-screen", {opacity: 0, duration: 0.6, onComplete: () => {
+                    document.getElementById('auth-screen').style.display = 'none';
+                    document.getElementById('main-site').style.display = 'block';
+                    gsap.from("#main-site", {y: 30, opacity: 0, duration: 0.8});
+                }});
+            } else {
+                alert("بيانات الدخول خاطئة أو الحساب غير موجود");
+            }
+        }
+    </script>
+</body>
+</html>
